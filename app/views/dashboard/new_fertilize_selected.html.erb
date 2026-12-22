@@ -1,0 +1,9 @@
+<%= render "dashboard/product_modal",
+      title: "Fertilizar plantas",
+      url: fertilize_selected_dashboard_path,
+      plant_ids: @plants.map(&:id),
+      description: "Fertilizar #{@plants.size} planta(s).",
+      label: "Nome do fertilizante",
+      placeholder: "Ex: NPK 10-10-10",
+      submit_label: "Fertilizar",
+      hint: "Deixe em branco para usar o fertilizante cadastrado em cada planta." %>

@@ -1,6 +1,6 @@
 class PlantsController < ApplicationController
   before_action :set_plant, only: %i[
-    show edit update destroy
+    show edit update destroy fertilize_form pest_control_form
     mark_as_watered mark_as_fertilized mark_as_pest_controlled
   ]
 
@@ -66,11 +66,19 @@ class PlantsController < ApplicationController
     register_care(:watering, t('flash.plants.marked_as_watered'))
   end
 
+  def fertilize_form
+  end
+
+  def pest_control_form
+  end
+
   def mark_as_fertilized
+    update_product(:fertilizer)
     register_care(:fertilization, t('flash.plants.marked_as_fertilized'))
   end
 
   def mark_as_pest_controlled
+    update_product(:pest_control_product)
     register_care(:insecticide, t('flash.plants.marked_as_pest_controlled'))
   end
 
@@ -82,7 +90,7 @@ class PlantsController < ApplicationController
 
   def plant_params
     params.require(:plant).permit(
-      :name, :plant_type, :sun_exposure, :species, :nickname, :photo
+      :name, :plant_type, :sun_exposure, :species, :nickname, :fertilizer, :pest_control_product, :photo
     )
   end
 
@@ -118,8 +126,18 @@ class PlantsController < ApplicationController
   end
 
   def register_care(action_type, success_message)
-    @plant.care_logs.create!(action_type: action_type, performed_at: Date.current)
+    @plant.care_logs.create!(action_type: action_type, performed_at: Date.current, observation: care_observation(action_type))
     redirect_to @plant, notice: success_message
+  end
+
+  def update_product(attribute)
+    product = params[:product].to_s.strip
+    @plant.update!(attribute => product) if product.present?
+  end
+
+  def care_observation(action_type)
+    attribute = Plant::CARE_PRODUCT_ATTRIBUTES[action_type]
+    attribute ? @plant.public_send(attribute).presence : nil
   end
 
   def turbo_stream_create_response(plant)

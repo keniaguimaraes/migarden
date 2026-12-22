@@ -1,0 +1,16 @@
+<%= turbo_frame_tag "plant_modal" do %>
+  <%= render "shared/modal", title: "Controle de pragas: #{@plant.name}" do %>
+    <%= form_with url: mark_as_pest_controlled_plant_path(@plant), method: :patch, local: true, class: "form", data: { turbo_frame: "_top" } do %>
+      <div class="form__field">
+        <%= label_tag :product, "Nome do produto", class: "form__label" %>
+        <%= text_field_tag :product, @plant.pest_control_product, class: "form__input", placeholder: "Ex: Óleo de neem" %>
+        <small>Deixe em branco para manter o produto atual.</small>
+      </div>
+
+      <div class="form__actions">
+        <%= submit_tag "Marcar controle realizado", class: "btn btn--primary", data: { turbo_submits_with: "Salvando..." } %>
+        <button type="button" class="btn btn--ghost" data-action="modal#close">Cancelar</button>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

@@ -1,0 +1,22 @@
+<%= turbo_frame_tag "plant_modal" do %>
+  <%= render "shared/modal", title: title do %>
+    <%= form_with url: url, method: :post, local: true, class: "form", data: { turbo_frame: "_top" } do %>
+      <p><%= description %></p>
+
+      <% Array(local_assigns[:plant_ids]).each do |id| %>
+        <%= hidden_field_tag "plant_ids[]", id, id: nil %>
+      <% end %>
+
+      <div class="form__field">
+        <%= label_tag :product, label, class: "form__label" %>
+        <%= text_field_tag :product, nil, class: "form__input", placeholder: placeholder %>
+        <small><%= hint %></small>
+      </div>
+
+      <div class="form__actions">
+        <%= submit_tag submit_label, class: "btn btn--primary", data: { turbo_submits_with: "Salvando..." } %>
+        <button type="button" class="btn btn--ghost" data-action="modal#close">Cancelar</button>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

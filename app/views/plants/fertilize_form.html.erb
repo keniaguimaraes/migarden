@@ -1,0 +1,16 @@
+<%= turbo_frame_tag "plant_modal" do %>
+  <%= render "shared/modal", title: "Fertilizar #{@plant.name}" do %>
+    <%= form_with url: mark_as_fertilized_plant_path(@plant), method: :patch, local: true, class: "form", data: { turbo_frame: "_top" } do %>
+      <div class="form__field">
+        <%= label_tag :product, "Nome do fertilizante", class: "form__label" %>
+        <%= text_field_tag :product, @plant.fertilizer, class: "form__input", placeholder: "Ex: NPK 10-10-10" %>
+        <small>Deixe em branco para manter o fertilizante atual.</small>
+      </div>
+
+      <div class="form__actions">
+        <%= submit_tag "Marcar como fertilizada", class: "btn btn--primary", data: { turbo_submits_with: "Salvando..." } %>
+        <button type="button" class="btn btn--ghost" data-action="modal#close">Cancelar</button>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

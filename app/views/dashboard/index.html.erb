@@ -1,73 +1,107 @@
-<div class="page-header">
-  <div>
-    <h1 class="page-header__title">Olá, <%= current_user.name %> 🌿</h1>
-    <p class="page-header__subtitle">Aqui está um resumo do seu jardim hoje.</p>
-  </div>
-  <div class="page-header__actions">
-    <% if @needs_watering.positive? %>
-      <%= button_to "Regar todas que precisam (#{@needs_watering})",
-            water_all_dashboard_path,
-            method: :post,
-            class: "btn btn--primary" %>
-    <% end %>
-    <%= link_to "Nova planta", new_plant_path, class: "btn btn--primary" %>
-  </div>
-</div>
-
-<section class="summary-grid">
-  <div class="card summary-card">
-    <div class="summary-card__icon summary-card__icon--info">🌱</div>
-    <div class="summary-card__label">Total de plantas</div>
-    <div class="summary-card__value"><%= @total_plants %></div>
-  </div>
-
-  <div class="card summary-card">
-    <div class="summary-card__icon summary-card__icon--water">💧</div>
-    <div class="summary-card__label">Precisam de rega</div>
-    <div class="summary-card__value"><%= @needs_watering %></div>
-  </div>
-
-  <div class="card summary-card">
-    <div class="summary-card__icon summary-card__icon--fert">🧪</div>
-    <div class="summary-card__label">Precisam de fertilização</div>
-    <div class="summary-card__value"><%= @needs_fertilization %></div>
-  </div>
-
-  <div class="card summary-card">
-    <div class="summary-card__icon summary-card__icon--pest">🐛</div>
-    <div class="summary-card__label">Precisam de controle de pragas</div>
-    <div class="summary-card__value"><%= @needs_pest_control %></div>
-  </div>
-</section>
-
-<section class="dashboard__section">
-  <div class="dashboard__section-header">
-    <h2 class="dashboard__section-title">Plantas que precisam de atenção</h2>
-    <%= link_to "Ver todas", plants_path, class: "link" %>
-  </div>
-
-  <% if @plants_needing_care.any? %>
-    <div class="plant-grid">
-      <% @plants_needing_care.each do |plant| %>
-        <%= render "plants/plant_card", plant: plant %>
-      <% end %>
+<div data-controller="selection"
+     data-selection-needs-watering-value="<%= @needs_watering %>"
+     data-selection-needs-fertilization-value="<%= @needs_fertilization %>"
+     data-selection-needs-pest-value="<%= @needs_pest_control %>">
+  <div class="page-header">
+    <div>
+      <h1 class="page-header__title">Olá, <%= current_user.name %> 🌿</h1>
+      <p class="page-header__subtitle">Aqui está um resumo do seu jardim hoje.</p>
     </div>
-  <% else %>
-    <div class="card empty-state-card">
-      <div class="empty-state__icon">✨</div>
-      <h2 class="empty-state__title">Tudo em dia!</h2>
-      <p class="empty-state__text">Nenhuma planta precisa de cuidado hoje. Aproveite o seu jardim.</p>
-    </div>
-  <% end %>
-</section>
-
-<% if @total_plants > @plants_needing_care.count && @plants_needing_care.any? %>
-  <section class="dashboard__section">
-    <h2 class="dashboard__section-title">Outras plantas</h2>
-    <div class="plant-grid">
-      <% (@plants - @plants_needing_care).each do |plant| %>
-        <%= render "plants/plant_card", plant: plant %>
+    <div class="page-header__actions">
+      <% if @needs_fertilization.positive? %>
+        <%= link_to "🧪 Fertilizar todas (#{@needs_fertilization})",
+              new_fertilize_all_dashboard_path,
+              data: { turbo_frame: "plant_modal" },
+              class: "btn btn--primary btn--sm" %>
       <% end %>
+      <% if @needs_pest_control.positive? %>
+        <%= link_to "🐛 Pragas todas (#{@needs_pest_control})",
+              new_pest_control_all_dashboard_path,
+              data: { turbo_frame: "plant_modal" },
+              class: "btn btn--primary btn--sm" %>
+      <% end %>
+      <%= button_tag "💧 Regar (#{@needs_watering})",
+            type: "submit",
+            form: "care_selection",
+            formaction: water_selected_dashboard_path,
+            class: "btn btn--primary btn--sm",
+            data: { selection_target: "waterButton" } %>
+      <%= button_tag "🧪 Fertilizar (#{@needs_fertilization})",
+            type: "button",
+            class: "btn btn--primary btn--sm",
+            data: { selection_target: "fertilizeButton",
+                    action: "selection#openCare",
+                    selection_url_param: new_fertilize_selected_dashboard_path } %>
+      <%= button_tag "🐛 Pragas (#{@needs_pest_control})",
+            type: "button",
+            class: "btn btn--primary btn--sm",
+            data: { selection_target: "pestButton",
+                    action: "selection#openCare",
+                    selection_url_param: new_pest_control_selected_dashboard_path } %>
+      <%= link_to "", "#",
+            hidden: true,
+            data: { selection_target: "careLink", turbo_frame: "plant_modal" } %>
+      <%= link_to "Nova planta", new_plant_path, class: "btn btn--primary" %>
+    </div>
+  </div>
+
+  <section class="summary-grid">
+    <div class="card summary-card">
+      <div class="summary-card__icon summary-card__icon--info">🌱</div>
+      <div class="summary-card__label">Total de plantas</div>
+      <div class="summary-card__value"><%= @total_plants %></div>
+    </div>
+
+    <div class="card summary-card">
+      <div class="summary-card__icon summary-card__icon--water">💧</div>
+      <div class="summary-card__label">Precisam de rega</div>
+      <div class="summary-card__value"><%= @needs_watering %></div>
+    </div>
+
+    <div class="card summary-card">
+      <div class="summary-card__icon summary-card__icon--fert">🧪</div>
+      <div class="summary-card__label">Precisam de fertilização</div>
+      <div class="summary-card__value"><%= @needs_fertilization %></div>
+    </div>
+
+    <div class="card summary-card">
+      <div class="summary-card__icon summary-card__icon--pest">🐛</div>
+      <div class="summary-card__label">Precisam de controle de pragas</div>
+      <div class="summary-card__value"><%= @needs_pest_control %></div>
     </div>
   </section>
-<% end %>
+
+  <section class="dashboard__section">
+    <div class="dashboard__section-header">
+      <h2 class="dashboard__section-title">Plantas que precisam de atenção</h2>
+      <%= link_to "Ver todas", plants_path, class: "link" %>
+    </div>
+
+    <% if @plants_needing_care.any? %>
+      <%= form_with url: water_selected_dashboard_path, id: "care_selection", local: true do %>
+        <div class="plant-grid">
+          <% @plants_needing_care.each do |plant| %>
+            <%= render "plants/plant_card", plant: plant, selectable: true %>
+          <% end %>
+        </div>
+      <% end %>
+    <% else %>
+      <div class="card empty-state-card">
+        <div class="empty-state__icon">✨</div>
+        <h2 class="empty-state__title">Tudo em dia!</h2>
+        <p class="empty-state__text">Nenhuma planta precisa de cuidado hoje. Aproveite o seu jardim.</p>
+      </div>
+    <% end %>
+  </section>
+
+  <% if @total_plants > @plants_needing_care.count && @plants_needing_care.any? %>
+    <section class="dashboard__section">
+      <h2 class="dashboard__section-title">Outras plantas</h2>
+      <div class="plant-grid">
+        <% (@plants - @plants_needing_care).each do |plant| %>
+          <%= render "plants/plant_card", plant: plant %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</div>

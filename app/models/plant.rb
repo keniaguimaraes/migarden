@@ -1,5 +1,9 @@
 class Plant < ApplicationRecord
   SUN_EXPOSURES = %w[sombra meia_sombra sol].freeze
+  CARE_PRODUCT_ATTRIBUTES = {
+    fertilization: :fertilizer,
+    insecticide: :pest_control_product
+  }.freeze
 
   belongs_to :user
   has_many :care_parameters, dependent: :destroy

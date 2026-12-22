@@ -27,6 +27,14 @@
         <span class="plant-detail__value"><%= sun_exposure_icon(@plant.sun_exposure) %> <%= @plant.sun_exposure_label %></span>
       </div>
       <div class="plant-detail__row">
+        <span class="plant-detail__label">Fertilizante</span>
+        <span class="plant-detail__value"><%= @plant.fertilizer.presence || "—" %></span>
+      </div>
+      <div class="plant-detail__row">
+        <span class="plant-detail__label">Produto de pragas</span>
+        <span class="plant-detail__value"><%= @plant.pest_control_product.presence || "—" %></span>
+      </div>
+      <div class="plant-detail__row">
         <span class="plant-detail__label">Status</span>
         <span class="<%= status_badge_class(@plant) %>"><%= status_label(@plant) %></span>
       </div>
@@ -49,14 +57,14 @@
           <div class="care-card__icon">🧪</div>
           <div class="care-card__title">Fertilização</div>
           <div class="care-card__next">Próxima: <%= format_br_date(@plant.next_fertilization_date) %></div>
-          <%= button_to "Marcar como fertilizada", mark_as_fertilized_plant_path(@plant), method: :patch, class: "btn btn--primary btn--sm" %>
+          <%= link_to "Marcar como fertilizada", fertilize_form_plant_path(@plant), data: { turbo_frame: "plant_modal" }, class: "btn btn--primary btn--sm" %>
         </div>
 
         <div class="care-card care-card--<%= 'attention' if @plant.needs_pest_control? %>">
           <div class="care-card__icon">🐛</div>
           <div class="care-card__title">Controle de pragas</div>
           <div class="care-card__next">Próxima: <%= format_br_date(@plant.next_pest_control_date) %></div>
-          <%= button_to "Marcar controle realizado", mark_as_pest_controlled_plant_path(@plant), method: :patch, class: "btn btn--primary btn--sm" %>
+          <%= link_to "Marcar controle realizado", pest_control_form_plant_path(@plant), data: { turbo_frame: "plant_modal" }, class: "btn btn--primary btn--sm" %>
         </div>
       </div>
     </div>
@@ -68,7 +76,7 @@
           <% @care_logs.each do |log| %>
             <li class="history-item">
               <span class="history-item__date"><%= format_br_date(log.performed_at) %></span>
-              <span class="history-item__type"><%= log.action_type.humanize %></span>
+              <span class="history-item__type"><%= log.action_type.humanize %><% if log.observation.present? %> · <%= log.observation %><% end %></span>
             </li>
           <% end %>
         </ul>
